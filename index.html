@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reliable HR Solutions — AI Agent</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0a2d4a;--navy2:#0f3d63;
+  --gold:#d4a843;--gold2:#e8c06a;--gold-bg:#fdf8ee;
+  --green:#166534;--red:#991b1b;--orange:#e07020;
+  --teal:#0e7490;--blue:#1e40af;
+  --surface:#fff;--bg:#f0f4f8;
+  --text:#0f172a;--muted:#64748b;--border:#dde4ed;
+  --r:10px;
+}
+html,body{height:100%;overflow:hidden;font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text)}
+
+/* API KEY SCREEN */
+#api-screen{position:fixed;inset:0;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;padding:24px}
+.api-box{background:var(--surface);border-radius:16px;padding:32px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.4)}
+.api-logo{width:64px;height:64px;background:var(--gold);border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:24px;color:var(--navy);font-weight:600;margin:0 auto 16px}
+.api-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--navy);margin-bottom:6px}
+.api-sub{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.5}
+.api-inp{width:100%;border:1px solid var(--border);border-radius:var(--r);padding:11px 14px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;outline:none;margin-bottom:12px;transition:border 0.15s;letter-spacing:0.03em}
+.api-inp:focus{border-color:var(--navy)}
+.api-btn{width:100%;background:var(--navy);color:#fff;border:none;border-radius:var(--r);padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:background 0.15s}
+.api-btn:hover{background:var(--navy2)}
+.api-note{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5}
+.api-err{color:var(--red);font-size:12px;margin-bottom:8px;display:none}
+
+/* MAIN APP */
+#app{display:none;flex-direction:column;height:100%}
+
+.hdr{background:var(--navy);display:flex;align-items:center;gap:12px;padding:0 16px;height:58px;flex-shrink:0;border-bottom:2px solid var(--gold)}
+.logo{width:36px;height:36px;border-radius:8px;background:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Playfair Display',serif;font-size:15px;color:var(--navy);font-weight:600}
+.hdr-info{flex:1}
+.hdr-title{font-family:'Playfair Display',serif;font-size:16px;color:#fff;line-height:1.2}
+.hdr-sub{font-size:10px;color:rgba(255,255,255,0.5);letter-spacing:0.08em;text-transform:uppercase;margin-top:1px}
+.hdr-right{display:flex;gap:5px;align-items:center}
+.bdg{font-size:9.5px;padding:2px 7px;border-radius:20px;font-weight:500}
+.bdg-live{background:rgba(74,222,128,0.15);color:#4ade80;border:1px solid rgba(74,222,128,0.3)}
+.bdg-ai{background:rgba(212,168,67,0.15);color:var(--gold2);border:1px solid rgba(212,168,67,0.3)}
+
+.tabs{background:var(--surface);border-bottom:1px solid var(--border);display:flex;flex-shrink:0;overflow-x:auto}
+.tab{padding:9px 13px;font-size:11.5px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all 0.15s;flex-shrink:0}
+.tab:hover{color:var(--navy)}
+.tab.active{color:var(--navy);border-bottom-color:var(--gold)}
+
+.pills-wrap{background:var(--surface);border-bottom:1px solid var(--border);padding:7px 12px;display:flex;gap:5px;flex-wrap:wrap;flex-shrink:0}
+.pill{font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all 0.15s;white-space:nowrap;font-weight:500}
+.pill:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+.chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:11px;min-height:0}
+.msg{display:flex;gap:8px;animation:up 0.2s ease}
+@keyframes up{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.msg.user{flex-direction:row-reverse}
+.av{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;margin-top:2px}
+.av.ai{background:var(--navy);color:var(--gold)}
+.av.user{background:var(--gold);color:var(--navy)}
+.bub{padding:9px 13px;border-radius:var(--r);font-size:13px;line-height:1.65;max-width:85%;word-break:break-word}
+.bub.ai{background:var(--surface);border:1px solid var(--border);border-radius:2px var(--r) var(--r) var(--r)}
+.bub.user{background:var(--navy);color:#fff;border-radius:var(--r) 2px var(--r) var(--r)}
+.bub.ai strong{color:var(--navy2);font-weight:600}
+.tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:3px;font-weight:500;margin:1px 2px}
+.tag-law{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.tag-co{background:var(--gold-bg);color:#92400e;border:1px solid #fde68a}
+.tag-ins{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
+.typing{display:flex;gap:4px;align-items:center;padding:5px 2px}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--navy2);animation:dt 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes dt{0%,60%,100%{transform:scale(0.65);opacity:0.35}30%{transform:scale(1);opacity:1}}
+
+.welcome{background:linear-gradient(135deg,#eef4fb,var(--gold-bg));border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:var(--r);padding:12px 14px}
+.welcome h3{font-family:'Playfair Display',serif;font-size:15px;color:var(--navy);margin-bottom:4px}
+.welcome p{font-size:12px;color:var(--muted);line-height:1.6}
+.welcome .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.chip{font-size:11px;padding:3px 9px;background:var(--surface);border:1px solid var(--border);border-radius:20px;color:var(--navy);font-weight:500;cursor:pointer}
+.chip:hover{background:var(--navy);color:#fff}
+
+.info-panel{display:none;flex-direction:column;overflow-y:auto;flex:1;min-height:0;padding:12px}
+.info-panel.show{display:flex}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:9px;overflow:hidden}
+.sec-hdr{padding:9px 13px;background:#f8fafc;border-bottom:1px solid var(--border);font-size:12px;font-weight:600;color:var(--navy);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sec-body{padding:11px 13px;font-size:12px;line-height:1.7}
+.sec-body ul{padding-left:15px}
+.sec-body li{margin-bottom:3px}
+.row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);gap:8px}
+.row:last-child{border-bottom:none}
+.k{color:var(--muted);font-size:11.5px;flex-shrink:0}
+.v{font-weight:500;font-size:12px;text-align:right}
+.v.good{color:var(--green)}
+.v.bad{color:var(--red)}
+.v.warn{color:var(--orange)}
+.law-bdg{font-size:9.5px;padding:1px 6px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:3px;font-weight:500}
+.ins-bdg{font-size:9.5px;padding:1px 6px;background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;border-radius:3px;font-weight:500}
+.alert-box{background:#fff8e1;border:1px solid #fde68a;border-radius:6px;padding:8px 11px;font-size:11.5px;color:#78350f;margin-top:8px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px}
+.stat-card .lbl{font-size:11px;color:var(--muted);margin-bottom:4px}
+.stat-card .val{font-size:15px;font-weight:600;color:var(--navy)}
+.stat-card .sub{font-size:10px;color:var(--muted);margin-top:2px}
+
+.uniform-table{width:100%;font-size:12px;border-collapse:collapse}
+.uniform-table th{background:#f1f5f9;padding:7px 10px;text-align:left;font-weight:600;color:var(--navy);border-bottom:1px solid var(--border)}
+.uniform-table td{padding:6px 10px;border-bottom:1px solid var(--border)}
+.uniform-table tr:last-child td{border-bottom:none}
+
+.channel-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.channel-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px}
+.channel-card .ch-icon{font-size:20px;margin-bottom:5px}
+.channel-card .ch-name{font-weight:600;font-size:12.5px;color:var(--navy);margin-bottom:3px}
+.channel-card .ch-detail{font-size:11.5px;color:var(--muted);line-height:1.5}
+
+.contact-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 13px;display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.contact-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.contact-name{font-weight:600;font-size:13px;color:var(--navy)}
+.contact-role{font-size:11px;color:var(--muted)}
+.contact-detail{font-size:12px;margin-top:3px}
+
+.input-row{padding:9px 12px;background:var(--surface);border-top:1px solid var(--border);display:flex;gap:7px;align-items:flex-end;flex-shrink:0}
+.inp{flex:1;border:1px solid var(--border);border-radius:var(--r);padding:8px 11px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--text);resize:none;max-height:90px;outline:none;background:#fff;line-height:1.5;transition:border 0.15s}
+.inp:focus{border-color:var(--navy)}
+.sbtn{width:36px;height:36px;border-radius:50%;background:var(--navy);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s}
+.sbtn:hover{background:var(--navy2)}
+.sbtn:active{transform:scale(0.94)}
+.sbtn:disabled{background:#cbd5e1;cursor:not-allowed}
+.sbtn svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+
+<!-- API KEY SCREEN -->
+<div id="api-screen">
+  <div class="api-box">
+    <div class="api-logo">RHS</div>
+    <div class="api-title">Reliable HR Solutions</div>
+    <div class="api-sub">AI-Powered HR Assistant<br>Enter your Anthropic API key to get started</div>
+    <div class="api-err" id="api-err">Invalid API key. Please check and try again.</div>
+    <input class="api-inp" id="api-key-inp" type="password" placeholder="sk-ant-api03-..." autocomplete="off">
+    <button class="api-btn" onclick="startApp()">🚀 Launch HR Assistant</button>
+    <div class="api-note">Your API key is stored only in your browser session and never sent anywhere except Anthropic's servers.<br><br>Get your key at <strong>console.anthropic.com</strong></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+
+<div class="hdr">
+  <div class="logo">RHS</div>
+  <div class="hdr-info">
+    <div class="hdr-title">Reliable HR Solutions — AI Agent</div>
+    <div class="hdr-sub">Born To Succeed · Pune · Full Knowledge Base</div>
+  </div>
+  <div class="hdr-right">
+    <span class="bdg bdg-live">● Live</span>
+    <span class="bdg bdg-ai">Claude AI</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="sw('chat',this)">💬 Chat</div>
+  <div class="tab" onclick="sw('policies',this)">📋 HR Policies</div>
+  <div class="tab" onclick="sw('statutory',this)">⚖️ Statutory</div>
+  <div class="tab" onclick="sw('insurance',this)">🏥 Insurance</div>
+  <div class="tab" onclick="sw('separation',this)">🚪 Exit Policy</div>
+  <div class="tab" onclick="sw('contacts',this)">📞 Contacts</div>
+</div>
+
+<div class="pills-wrap" id="pills">
+  <span class="pill" onclick="q('How do I file a health insurance claim?')">🏥 File Claim</span>
+  <span class="pill" onclick="q('What documents do I need for insurance claim?')">📄 Claim Docs</span>
+  <span class="pill" onclick="q('What happens if I don\'t serve full notice period?')">📅 Notice Policy</span>
+  <span class="pill" onclick="q('What is uniform deduction if I leave after 5 months?')">👔 Uniform Deduction</span>
+  <span class="pill" onclick="q('Am I eligible for experience letter after 5 months?')">📜 Exp Letter</span>
+  <span class="pill" onclick="q('What is covered under group medical insurance?')">💊 Insurance Cover</span>
+  <span class="pill" onclick="q('Explain PF and gratuity benefits')">🏦 PF & Gratuity</span>
+  <span class="pill" onclick="q('What is the maternity insurance benefit?')">🤱 Maternity</span>
+</div>
+
+<!-- CHAT -->
+<div class="chat" id="chat-panel">
+  <div class="welcome">
+    <h3>Reliable HR Solutions — Complete AI Assistant 🚀</h3>
+    <p>I know everything about <strong>HR policies, Indian labor laws, Bajaj Allianz health insurance, digital claims, separation & uniform deduction policy</strong>. Ask me anything!</p>
+    <div class="chips">
+      <span class="chip" onclick="q('How to claim insurance via WhatsApp?')">WhatsApp Claim</span>
+      <span class="chip" onclick="q('Uniform deduction policy slab')">Uniform Slab</span>
+      <span class="chip" onclick="q('Maternity insurance coverage details')">Maternity Cover</span>
+      <span class="chip" onclick="q('When will I get PF after resignation?')">PF on Exit</span>
+      <span class="chip" onclick="q('What is cashless hospitalization?')">Cashless Hosp.</span>
+    </div>
+  </div>
+  <div class="msg ai">
+    <div class="av ai">R</div>
+    <div class="bub ai">Hello! I'm the <strong>Reliable HR Solutions AI Assistant</strong> — fully loaded with:<br><br>• Employment contract & HR policies<br>• <strong>Bajaj Allianz Group Medical Insurance</strong> (Nov 2025–Nov 2026)<br>• <strong>Digital health claim filing</strong> (4 channels)<br>• <strong>Employee Separation & Uniform Deduction Policy</strong><br>• Indian statutory laws (PF, ESI, Gratuity, Maternity, POSH)<br><br>How can I help you today?</div>
+  </div>
+</div>
+
+<!-- HR POLICIES -->
+<div class="info-panel" id="policies-panel">
+  <div class="section">
+    <div class="sec-hdr">📋 Standard Employment Conditions</div>
+    <div class="sec-body"><ul>
+      <li>Conditions accessible at HR office or company intranet</li>
+      <li>Covers: hours of work, holidays, code of conduct, confidentiality, dress code, PF, Bonus, ESI</li>
+      <li>Employee indemnifies Reliable HR Solutions & clients from claims due to misconduct</li>
+      <li>Policies may update at company's sole discretion; effective immediately upon notice</li>
+      <li>Includes POSH and internet/network use policies</li>
+    </ul></div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">💵 Compensation Policy</div>
+    <div class="sec-body">
+      <div class="row"><span class="k">Basis</span><span class="v">Qualifications, skills & experience (Annexure B)</span></div>
+      <div class="row"><span class="k">Comparisons</span><span class="v bad">Not permitted — compensation is personal</span></div>
+      <div class="row"><span class="k">Payment mode</span><span class="v">Cheque or direct bank credit</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">📅 Notice Period</div>
+    <div class="sec-body">
+      <div class="row"><span class="k">Employee → Company</span><span class="v">30 days or salary in lieu</span></div>
+      <div class="row"><span class="k">Resignation via</span><span class="v">HR/Management approval — compulsory</span></div>
+      <div class="row"><span class="k">During notice</span><span class="v">Complete work handover + return assets</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">⚠️ Termination for Cause</div>
+    <div class="sec-body"><ul>
+      <li>Immediate termination — no notice, no compensation</li>
+      <li>Grounds: misconduct, law violation, policy breach</li>
+      <li>Prior dues settled after applicable deductions</li>
+    </ul></div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">🔒 Confidentiality & IP</div>
+    <div class="sec-body"><ul>
+      <li>All company, client & partner info strictly confidential</li>
+      <li>All IP created during employment belongs to Reliable HR Solutions (worldwide, perpetual)</li>
+      <li>Separate IP & Confidentiality Agreement must be signed</li>
+      <li><strong>Disputes: Pune City Courts jurisdiction only</strong></li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- STATUTORY -->
+<div class="info-panel" id="statutory-panel">
+  <div class="grid2">
+    <div class="stat-card"><div class="lbl">PF Employer Contribution</div><div class="val">12%</div><div class="sub">of Basic Salary</div></div>
+    <div class="stat-card"><div class="lbl">ESI Employer</div><div class="val">3.25%</div><div class="sub">Gross wages (salary ≤₹21,000)</div></div>
+    <div class="stat-card"><div class="lbl">Gratuity Formula</div><div class="val">15/26 × Basic × Yrs</div><div class="sub">Eligible after 5 years</div></div>
+    <div class="stat-card"><div class="lbl">Maternity Leave</div><div class="val">26 Weeks</div><div class="sub">1st & 2nd child (paid)</div></div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">🏦 Provident Fund <span class="law-bdg">EPF Act 1952</span></div>
+    <div class="sec-body">
+      <div class="row"><span class="k">Employer (Total)</span><span class="v">12% of Basic</span></div>
+      <div class="row"><span class="k">→ EPF portion</span><span class="v">3.67%</span></div>
+      <div class="row"><span class="k">→ EPS (Pension)</span><span class="v">8.33% (max ₹1,250/mo)</span></div>
+      <div class="row"><span class="k">Employee contribution</span><span class="v">12% of Basic+DA</span></div>
+      <div class="row"><span class="k">EDLI insurance</span><span class="v">0.5% employer (max ₹75/mo)</span></div>
+      <div class="row"><span class="k">Nomination Form</span><span class="v">Form 2 — mandatory</span></div>
+      <div class="row"><span class="k">Withdrawal forms</span><span class="v">Form 19 (PF) + Form 10C (Pension)</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">🏥 ESI <span class="law-bdg">ESI Act 1948</span></div>
+    <div class="sec-body">
+      <div class="row"><span class="k">Applicable if salary</span><span class="v">≤ ₹21,000/month gross</span></div>
+      <div class="row"><span class="k">Employer contribution</span><span class="v">3.25%</span></div>
+      <div class="row"><span class="k">Employee contribution</span><span class="v">0.75%</span></div>
+      <div class="row"><span class="k">Benefits</span><span class="v">Medical, sickness, maternity, disability</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">🎁 Gratuity <span class="law-bdg">Gratuity Act 1972</span></div>
+    <div class="sec-body">
+      <div class="row"><span class="k">Eligible after</span><span class="v">5 continuous years</span></div>
+      <div class="row"><span class="k">Formula</span><span class="v">(Basic+DA) × 15/26 × Years</span></div>
+      <div class="row"><span class="k">Max tax-free</span><span class="v">₹20 Lakhs</span></div>
+      <div class="row"><span class="k">Nomination form</span><span class="v">Form F — mandatory</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">💰 Bonus <span class="law-bdg">Bonus Act 1965</span></div>
+    <div class="sec-body">
+      <div class="row"><span class="k">Minimum</span><span class="v">8.33% of annual salary</span></div>
+      <div class="row"><span class="k">Maximum</span><span class="v">20% of annual salary</span></div>
+      <div class="row"><span class="k">Eligibility</span><span class="v">Salary ≤ ₹21,000/month</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- INSURANCE -->
+<div class="info-panel" id="insurance-panel">
+  <div class="section">
+    <div class="sec-hdr">🏥 Group Medical Insurance <span class="ins-bdg">Bajaj Allianz</span></div>
+    <div class="sec-body">
+      <div class="row"><span class="k">Insurer</span><span class="v">Bajaj Allianz General Insurance Co Ltd</span></div>
+      <div class="row"><span class="k">Policy Period</span><span class="v">18 Nov 2025 – 19 Nov 2026</span></div>
+      <div class="row"><span class="k">Sum Insured</span><span class="v">₹1L / ₹1.5L / ₹3L per family (graded)</span></div>
+      <div class="row"><span class="k">Members</span><span class="v">Self + Spouse + 2 children (up to 25 yrs)</span></div>
+      <div class="row"><span class="k">Age Limit</span><span class="v">Day 1 – 80 years</span></div>
+      <div class="row"><span class="k">Mid-Term Enrollment</span><span class="v">New joiners & new marriage within 30 days</span></div>
+      <div class="row"><span class="k">Coverage</span><span class="v">India only</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">✅ Coverage Summary</div>
+    <div class="sec-body">
+      <div class="row"><span class="k">Pre-existing Diseases</span><span class="v good">From Day 1 ✓</span></div>
+      <div class="row"><span class="k">Waiting periods (30-day & 1st year)</span><span class="v good">Waived ✓</span></div>
+      <div class="row"><span class="k">Pre-Hospitalization</span><span class="v good">30 days ✓</span></div>
+      <div class="row"><span class="k">Post-Hospitalization</span><span class="v good">60 days ✓</span></div>
+      <div class="row"><span class="k">Maternity (Normal & C-Section)</span><span class="v good">₹50,000 each ✓</span></div>
+      <div class="row"><span class="k">Pre/Post Natal</span><span class="v good">₹5,000 within maternity limit ✓</span></div>
+      <div class="row"><span class="k">Room Rent (Normal)</span><span class="v">2% of SI/day</span></div>
+      <div class="row"><span class="k">Room Rent (ICU)</span><span class="v">4% of SI/day</span></div>
+      <div class="row"><span class="k">Ambulance</span><span class="v good">₹1,000/claim ✓</span></div>
+      <div class="row"><span class="k">Cataract</span><span class="v good">₹30,000/eye ✓</span></div>
+      <div class="row"><span class="k">Lasik (power > +/-6.5D)</span><span class="v good">Covered ✓</span></div>
+      <div class="row"><span class="k">Dental Treatment</span><span class="v bad">Not covered ✗</span></div>
+      <div class="row"><span class="k">Routine Vision</span><span class="v bad">Not covered ✗</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">📱 4 Digital Claim Channels</div>
+    <div class="sec-body">
+      <div class="channel-grid">
+        <div class="channel-card"><div class="ch-icon">💻</div><div class="ch-name">E-Card Portal</div><div class="ch-detail">ecard.bajajgeneral.com<br>Login → CDC → Register Claim</div></div>
+        <div class="channel-card"><div class="ch-icon">📱</div><div class="ch-name">Caringly Yours App</div><div class="ch-detail">Download 'Bajaj General'<br>iOS & Android</div></div>
+        <div class="channel-card"><div class="ch-icon">💬</div><div class="ch-name">WhatsApp</div><div class="ch-detail">Save: 75072 45858<br>Say 'Hi' to start</div></div>
+        <div class="channel-card"><div class="ch-icon">🖥️</div><div class="ch-name">B-Care Portal</div><div class="ch-detail">portal.bajajgeneral.com<br>For agents & brokers</div></div>
+      </div>
+      <div class="alert-box">⚠️ Submit claim docs within <strong>30 days of discharge</strong>. For claims below ₹20,000, write <em>'Claimed from Bajaj General Insurance Co. Ltd.'</em> on all bills before uploading.</div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">📦 Mandatory Claim Documents</div>
+    <div class="sec-body"><ul>
+      <li><strong>Claim Form</strong> — Part A (by you) & Part B (by hospital)</li>
+      <li><strong>NEFT Mandate</strong> — cancelled cheque with IFSC/MICR/Account No.</li>
+      <li><strong>Discharge Summary</strong> — dates, diagnosis, treatment</li>
+      <li><strong>Final Hospital Bill</strong> — itemized, signed & stamped</li>
+      <li><strong>Paid Receipts</strong> — all payment receipts</li>
+      <li><strong>KYC</strong> — PAN Card (mandatory) + Aadhaar/Passport/Voter ID</li>
+      <li>Investigation Reports — X-Ray, MRI, CT-Scan, lab reports</li>
+      <li>FIR or MLC mandatory for accidents</li>
+      <li>KYC form mandatory for claims above ₹1,00,000</li>
+    </ul>
+    <div class="alert-box">📮 Dispatch to: Sandip Bagal & Shahid Shaikh, Bajaj Allianz, VTP KP Square, 8th Floor, Chinchwad, Pune – 411019</div>
+    </div>
+  </div>
+</div>
+
+<!-- EXIT POLICY -->
+<div class="info-panel" id="separation-panel">
+  <div class="section">
+    <div class="sec-hdr">🚪 Notice Period Policy</div>
+    <div class="sec-body">
+      <div class="row"><span class="k">Mandatory notice</span><span class="v">30 days</span></div>
+      <div class="row"><span class="k">Resignation process</span><span class="v">Via HR/Management approval — compulsory</span></div>
+      <div class="row"><span class="k">During notice period</span><span class="v">Handover work + return company assets</span></div>
+      <p style="margin-top:9px;font-weight:600;color:var(--red);font-size:12px">⚠️ If notice not served:</p>
+      <ul style="margin-top:5px">
+        <li>Salary / payment may be withheld</li>
+        <li>Full & Final Settlement may be held</li>
+        <li>PF Exit Date may be held</li>
+        <li>Company may recover notice pay from pending salary</li>
+      </ul>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">📜 Experience & Relieving Letter</div>
+    <div class="sec-body">
+      <div class="row"><span class="k">Experience Letter eligible after</span><span class="v warn">6+ months service only</span></div>
+      <div class="row"><span class="k">Relieving Letter eligible after</span><span class="v warn">6+ months + proper resignation</span></div>
+      <div class="row"><span class="k">Leaving without proper resignation</span><span class="v bad">No relieving documents issued</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">🧾 F&F Settlement & PF Exit</div>
+    <div class="sec-body"><ul>
+      <li>PF Exit Date updated after proper resignation + clearance</li>
+      <li>F&F processed after: notice + asset clearance + HR & Management approval</li>
+      <li>All dues settled after applicable deductions</li>
+    </ul></div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">👔 Uniform (Shoes & Shirt) Deduction — Total Value: ₹1,700</div>
+    <div class="sec-body">
+      <table class="uniform-table">
+        <thead><tr><th>Service Period</th><th>Deduction %</th><th>Amount Deducted</th><th>You Retain</th></tr></thead>
+        <tbody>
+          <tr><td>1 – 4 Months</td><td style="color:var(--red);font-weight:600">100%</td><td style="color:var(--red)">₹1,700</td><td>₹0</td></tr>
+          <tr><td>4 – 6 Months</td><td style="color:var(--orange);font-weight:600">80%</td><td style="color:var(--orange)">₹1,360</td><td>₹340</td></tr>
+          <tr><td>6 – 9 Months</td><td style="color:var(--orange);font-weight:600">50%</td><td style="color:var(--orange)">₹850</td><td>₹850</td></tr>
+          <tr><td>9 – 11 Months</td><td style="color:var(--teal);font-weight:600">20%</td><td style="color:var(--teal)">₹340</td><td>₹1,360</td></tr>
+          <tr><td>12 Months</td><td style="color:var(--green);font-weight:600">0%</td><td style="color:var(--green)">₹0</td><td style="color:var(--green)">₹1,700 + New Uniform</td></tr>
+        </tbody>
+      </table>
+      <div class="alert-box" style="margin-top:9px">ℹ️ After 12 months, new uniform is issued and same deduction slab applies again. Deductions recovered from salary or F&F settlement. Management decision is final.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACTS -->
+<div class="info-panel" id="contacts-panel">
+  <div class="section">
+    <div class="sec-hdr">🏢 Reliable HR Solutions</div>
+    <div class="sec-body">
+      <div class="contact-card">
+        <div class="contact-av" style="background:#e8f4fd;color:#0a2d4a">GP</div>
+        <div>
+          <div class="contact-name">Gaurav Patil</div>
+          <div class="contact-role">Insurance Contact — RHS</div>
+          <div class="contact-detail">📞 8999299300 &nbsp;|&nbsp; ✉️ rhsgaurav@gmail.com</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">🏥 Bajaj Allianz — Insurance</div>
+    <div class="sec-body">
+      <div class="contact-card">
+        <div class="contact-av" style="background:#fff4ec;color:#e07020">SP</div>
+        <div>
+          <div class="contact-name">Swapnil Pise</div>
+          <div class="contact-role">Bajaj Allianz General Insurance Co Ltd</div>
+          <div class="contact-detail">📞 9730492841 &nbsp;|&nbsp; ✉️ swapnilpise87@gmail.com</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">📞 Bajaj Allianz Helplines</div>
+    <div class="sec-body">
+      <div class="row"><span class="k">Toll Free</span><span class="v">1800-209-5858 / 1800-209-0144</span></div>
+      <div class="row"><span class="k">WhatsApp</span><span class="v">75072 45858</span></div>
+      <div class="row"><span class="k">Email</span><span class="v">careforyou@bajajgeneral.com</span></div>
+      <div class="row"><span class="k">B-Care</span><span class="v">020-71529068</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="sec-hdr">📮 Claim Documents Dispatch Address</div>
+    <div class="sec-body" style="line-height:2">
+      Attn: <strong>Sandip Bagal & Shahid Shaikh</strong><br>
+      Bajaj Allianz General Insurance Co Ltd<br>
+      VTP KP Square, 8th Floor, Indira Nagar, Mohan Nagar<br>
+      Opp. Double Tree Hilton Hotel, Chinchwad, Pune – 411019
+    </div>
+  </div>
+</div>
+
+<div class="input-row" id="input-row">
+  <textarea class="inp" id="inp" placeholder="Ask about insurance, claims, exit policy, PF, uniform deduction..." rows="1"></textarea>
+  <button class="sbtn" id="sbtn" onclick="send()">
+    <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+  </button>
+</div>
+
+</div><!-- end #app -->
+
+<script>
+let API_KEY='', hist=[], busy=false, cur='chat';
+
+const SYSTEM=`You are the official AI-powered HR Assistant for Reliable HR Solutions (RHS), a professional HR staffing and payroll company in Pune, India. Tagline: "Born To Succeed". Be warm, professional, precise, and helpful. Always tag answers as [Company Policy], [Indian Law - Act Name], or [Insurance Policy - Bajaj Allianz].
+
+=== COMPANY ===
+Reliable HR Solutions, Pune. Contact: Gaurav Patil | 8999299300 | rhsgaurav@gmail.com. All disputes: Pune City Courts only.
+
+=== EMPLOYMENT CONTRACT ===
+Standard conditions: hours, holidays, code of conduct, confidentiality, dress code, PF, bonus, ESI. Compensation per Annexure B — personal, non-comparable. Payment via cheque/bank credit. Notice period: 30 days or salary in lieu. Termination for cause: immediate, no compensation. IP created during employment belongs to RHS. Anti-bribery: RHS does NOT accept cash/kind for employment. Address changes: notify in writing immediately.
+
+=== SEPARATION & UNIFORM DEDUCTION POLICY ===
+NOTICE: 30 days mandatory. Proper resignation via HR/Management. Handover work + assets.
+CONSEQUENCES IF NOT SERVED: Salary held, F&F held, PF Exit Date held, notice pay recovered.
+EXPERIENCE/RELIEVING LETTER: Only after 6+ months. Not issued without proper resignation.
+PF & F&F: PF Exit Date updated after proper resignation + clearance. F&F after notice + asset clearance + HR approval.
+UNIFORM DEDUCTION (Total value ₹1,700):
+- 1-4 months: 100% = ₹1,700 deducted, ₹0 retained
+- 4-6 months: 80% = ₹1,360 deducted, ₹340 retained
+- 6-9 months: 50% = ₹850 deducted, ₹850 retained
+- 9-11 months: 20% = ₹340 deducted, ₹1,360 retained
+- 12 months: 0% = ₹0 deducted, new uniform issued
+After 12 months: new uniform + same rules apply again. Deducted from salary or F&F.
+
+=== BAJAJ ALLIANZ GROUP HEALTH INSURANCE ===
+Insurer: Bajaj Allianz General Insurance (IRDAI Reg: 113). Policy Holder: RHS. Period: 18 Nov 2025 – 19 Nov 2026. Sum Insured: ₹1L/₹1.5L/₹3L per family. Members: Self+Spouse+2 children up to 25yrs. Age: Day 1-80. Mid-term: new joiners & new marriage within 30 days. India only.
+COVERED: Standard hospitalization (min 24hrs), room & boarding, nursing, surgeon, anaesthetist, specialist, ICU, OT, medicines, diagnostics, daycare (dialysis/chemo), prosthetics, organ transplant. Pre-existing from Day 1. Waiting periods waived. Pre-hosp 30 days, post-hosp 60 days. Maternity normal ₹50,000 + C-section ₹50,000 (first 2 children). Pre/post natal ₹5,000. 9-month waiting waived. HIV/AIDS/Mental illness: 10% SI or ₹1L whichever lower. Lasik if power >+/-6.5D. Cataract ₹30,000/eye. Terrorism covered. Ambulance ₹1,000/claim. Psychiatric/weight-loss: 50% SI. Room rent: Normal 2% SI/day, ICU 4% SI/day.
+NOT COVERED: Dental (except accident), routine vision, standalone diagnostic tests, voluntary termination of pregnancy, infertility treatment, non-medical expenses.
+4 CLAIM CHANNELS: (1)E-Card Portal: ecard.bajajgeneral.com (2)Caringly Yours App: 'Bajaj General' on Play/App Store (3)WhatsApp: 75072 45858 - say Hi (4)B-Care Portal: portal.bajajgeneral.com.
+CASHLESS: Planned - approach 24hrs before with TPA card; Emergency - complete pre-auth within 24hrs. TPA approves within 3 hours. Denial of cashless ≠ denial of claim.
+REIMBURSEMENT: Submit within 30 days of discharge. Pre-post within 15 days. Settlement within 15 working days. Payment via NEFT.
+CLAIM DOCS: Claim Form (A+B), NEFT mandate/cancelled cheque, Discharge Summary, Final Hospital Bill (itemized+signed), Paid Receipts, Investigation Reports, Doctor Prescriptions, KYC (PAN mandatory + Aadhaar/Passport), CKYC/AML. For accidents: FIR/MLC mandatory. KYC form mandatory for claims >₹1,00,000. For claims <₹20,000: write 'Claimed from Bajaj General Insurance Co. Ltd.' on bills.
+DISPATCH: Sandip Bagal & Shahid Shaikh, Bajaj Allianz, VTP KP Square, 8th Floor, Chinchwad, Pune – 411019.
+CONTACTS: RHS: Gaurav Patil 8999299300 rhsgaurav@gmail.com | Bajaj: Swapnil Pise 9730492841 swapnilpise87@gmail.com | Helpline: 1800-209-5858 / 1800-209-0144 | WhatsApp: 75072 45858 | Email: careforyou@bajajgeneral.com | B-Care: 020-71529068.
+
+=== INDIAN LABOR LAWS ===
+EPF Act 1952: Employer 12% (3.67% EPF + 8.33% EPS), Employee 12%, EDLI 0.5%. Form 2 nomination mandatory.
+ESI Act 1948: Employer 3.25%, Employee 0.75%. Salary ≤₹21,000/month.
+Gratuity Act 1972: (Basic+DA)×15/26×years. 5 years eligibility. Max ₹20L tax-free. Form F nomination.
+Maternity Benefit Act 2017: 26 weeks (1st/2nd child), 12 weeks (3rd+).
+Bonus Act 1965: 8.33% min, 20% max. Salary ≤₹21,000.
+POSH Act 2013: ICC mandatory 10+ employees. Complaint within 90 days.
+Maharashtra Shops Act: 9hrs/day max, 48hrs/week, 1 day weekly off.`;
+
+function startApp(){
+  const k=document.getElementById('api-key-inp').value.trim();
+  if(!k.startsWith('sk-')){document.getElementById('api-err').style.display='block';return;}
+  API_KEY=k;
+  document.getElementById('api-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+}
+
+document.getElementById('api-key-inp').addEventListener('keydown',e=>{if(e.key==='Enter')startApp();});
+
+function sw(tab,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.info-panel').forEach(p=>p.classList.remove('show'));
+  document.getElementById('chat-panel').style.display='none';
+  document.getElementById('pills').style.display='none';
+  cur=tab;
+  if(tab==='chat'){document.getElementById('chat-panel').style.display='flex';document.getElementById('pills').style.display='flex';}
+  else document.getElementById(tab+'-panel').classList.add('show');
+}
+
+function fmt(t){
+  return t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\[Company Policy\]/g,'<span class="tag tag-co">🏢 Policy</span>')
+    .replace(/\[Indian Law - (.*?)\]/g,'<span class="tag tag-law">⚖️ $1</span>')
+    .replace(/\[Insurance Policy - Bajaj Allianz\]/g,'<span class="tag tag-ins">🏥 Insurance</span>')
+    .replace(/\n\n/g,'<br><br>').replace(/\n- /g,'<br>• ')
+    .replace(/\n• /g,'<br>• ').replace(/\n(\d+)\. /g,'<br>$1. ').replace(/\n/g,'<br>');
+}
+
+function addMsg(role,text){
+  if(cur!=='chat')sw('chat',document.querySelectorAll('.tab')[0]);
+  const c=document.getElementById('chat-panel');
+  const d=document.createElement('div');d.className='msg '+role;
+  const av=document.createElement('div');av.className='av '+role;av.textContent=role==='ai'?'R':'U';
+  const b=document.createElement('div');b.className='bub '+role;
+  b.innerHTML=role==='ai'?fmt(text):text;
+  d.appendChild(av);d.appendChild(b);c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+
+function showTyping(){
+  if(cur!=='chat')sw('chat',document.querySelectorAll('.tab')[0]);
+  const c=document.getElementById('chat-panel');
+  const d=document.createElement('div');d.className='msg ai';d.id='typ';
+  const av=document.createElement('div');av.className='av ai';av.textContent='R';
+  const b=document.createElement('div');b.className='bub ai';
+  b.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';
+  d.appendChild(av);d.appendChild(b);c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function removeTyping(){const t=document.getElementById('typ');if(t)t.remove();}
+
+async function send(){
+  if(busy)return;
+  const inp=document.getElementById('inp');
+  const txt=inp.value.trim();if(!txt)return;
+  inp.value='';inp.style.height='auto';
+  addMsg('user',txt);
+  hist.push({role:'user',content:txt});
+  busy=true;document.getElementById('sbtn').disabled=true;
+  showTyping();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':API_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYSTEM,messages:hist})
+    });
+    const data=await res.json();
+    if(data.error){removeTyping();addMsg('ai','API Error: '+data.error.message);busy=false;document.getElementById('sbtn').disabled=false;return;}
+    const reply=data.content?.[0]?.text||'Sorry, unable to process. Please try again.';
+    removeTyping();addMsg('ai',reply);
+    hist.push({role:'assistant',content:reply});
+  }catch(e){
+    removeTyping();
+    addMsg('ai','Connection issue. For urgent help: Gaurav Patil — 8999299300');
+  }
+  busy=false;document.getElementById('sbtn').disabled=false;
+  document.getElementById('inp').focus();
+}
+
+function q(text){document.getElementById('inp').value=text;send();}
+const inp=document.getElementById('inp');
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
+inp.addEventListener('input',()=>{inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,90)+'px';});
+document.getElementById('chat-panel').style.display='flex';
+</script>
+</body>
+</html>
